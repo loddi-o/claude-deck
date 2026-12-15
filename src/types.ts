@@ -47,6 +47,8 @@ export interface Settings {
   notifications: boolean;
   text_scale: number;
   last_session_id: string;
+  /** Quick-start prompts on a new conversation (max 4); empty = the built-in ones. */
+  quick_prompts: string[];
 }
 
 export type BackendEvent = [number, string, any];

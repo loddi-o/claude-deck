@@ -3,13 +3,19 @@ import { ReactElement, useEffect } from "react";
 import { FaBrain, FaCog, FaCommentDots, FaHistory, FaTimes } from "react-icons/fa";
 import { api } from "../api";
 import { ChatList, ChatScroller, Welcome } from "../components/Chat";
+import { PermissionItem } from "../components/Cards";
+import { rightStickBusy } from "../stick";
+import { edgeGuard, scrollChat, scrollChatToEnd } from "../nav";
 import { Composer, VoiceBanner } from "../components/Composer";
 import { ModeSwitch, Root, Spark, StatusDot, statusLabel } from "../components/ui";
 import { Btn } from "../components/ui";
 import { t } from "../i18n";
 import type { Key } from "../i18n";
 import {
+  getChatScroller,
+  getState,
   needsSetup,
+  pendingPerm,
   newSession,
   registerVisible,
   runSetupCheck,
@@ -39,7 +45,7 @@ function Header() {
   const five = pct(rate.five_hour);
   const seven = pct(rate.seven_day);
   return (
-    <div className="cd-header">
+    <Focusable className="cd-header cd-hrow" flow-children="row" onGamepadDirection={edgeGuard() as any}>
       <div className="cd-brand">
         <Spark size={22} /> {t("appName")}
       </div>
@@ -51,17 +57,17 @@ function Header() {
       </div>
       <div className="cd-spacer" />
       <ModeSwitch />
-      <Btn kind="ghost" className="cd-round" onClick={() => Navigation.NavigateBack()}>
+      <Btn kind="ghost" className="cd-round cd-hi" onClick={() => Navigation.NavigateBack()}>
         <FaTimes />
       </Btn>
-    </div>
+    </Focusable>
   );
 }
 
 function Tabs() {
   const { tab } = useStore();
   return (
-    <Focusable className="cd-tabs" flow-children="horizontal">
+    <Focusable className="cd-tabs cd-hrow" flow-children="row" onGamepadDirection={edgeGuard() as any}>
       {TABS.map((id) => (
         <DialogButton key={id} className={`cd-tab ${tab === id ? "cd-on" : ""}`} onClick={() => setTab(id)}>
           {TAB_META[id].icon} {t(TAB_META[id].key)}
@@ -74,6 +80,7 @@ function Tabs() {
 function ChatTab() {
   const s = useStore();
   const items = s.chat.items;
+  const live = pendingPerm(items);
   return (
     <>
       <ChatScroller items={items}>
@@ -87,9 +94,16 @@ function ChatTab() {
             </Btn>
           </div>
         )}
-        {items.length === 0 ? <Welcome /> : <ChatList items={items} />}
+        {items.length === 0 ? <Welcome /> : <ChatList items={items} actionsElsewhere />}
       </ChatScroller>
       <div className="cd-footer">
+        {live && (
+          // The conversation is read-only for the D-pad, so the buttons of a pending request live
+          // here, right above the message box, and take the focus when the request arrives.
+          <Focusable className="cd-pending-wrap" flow-children="column" key={live.id}>
+            <PermissionItem item={live} part="actions" />
+          </Focusable>
+        )}
         <VoiceBanner />
         <Composer />
       </div>
@@ -133,10 +147,22 @@ export function FullScreen() {
     <Root className="cd-screen">
       <Focusable
         style={{ display: "flex", flexDirection: "column", height: "100%" }}
+        // header -> tabs -> page -> message box, in this order, whatever their widths
+        flow-children="column"
+        // a right stick mapped to the D-pad must scroll, not move the focus
+        onGamepadDirection={() => (rightStickBusy() ? true : false)}
         onButtonDown={(e) => {
           const b = e.detail.button;
           if (b === GamepadButton.BUMPER_LEFT) stepTab(-1);
           else if (b === GamepadButton.BUMPER_RIGHT) stepTab(1);
+          else if (b === GamepadButton.TRIGGER_LEFT || b === GamepadButton.TRIGGER_RIGHT) {
+            // L2/R2: page through the conversation from anywhere, the message box included
+            const el = getState().tab === "chat" ? getChatScroller() : null;
+            if (el) scrollChat(el, b === GamepadButton.TRIGGER_LEFT ? -1 : 1, true);
+          } else if (b === GamepadButton.RSTICK_CLICK) {
+            const el = getState().tab === "chat" ? getChatScroller() : null;
+            if (el) scrollChatToEnd(el);
+          }
         }}
         onCancelActionDescription={t("hintBack")}
       >

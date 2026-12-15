@@ -56,7 +56,25 @@ const defaultSettings: Settings = {
   notifications: true,
   text_scale: 1,
   last_session_id: "",
+  quick_prompts: [],
 };
+
+export const MAX_QUICK_PROMPTS = 4;
+const DEFAULT_PROMPTS = ["sug1", "sug2", "sug3", "sug4"] as const;
+
+/** The quick-start prompts to show: the user's own, or the built-in ones in the UI language. */
+export function quickPrompts(s: Settings = state.settings): string[] {
+  const own = (s.quick_prompts ?? []).filter((p) => p.trim());
+  return own.length ? own.slice(0, MAX_QUICK_PROMPTS) : DEFAULT_PROMPTS.map((k) => t(k));
+}
+
+/** Sets (text) or removes (empty text) quick prompt `index`; the built-in ones become editable copies. */
+export async function setQuickPrompt(index: number, text: string): Promise<void> {
+  const list = quickPrompts();
+  if (index < list.length) list[index] = text.trim();
+  else list.push(text.trim());
+  await updateSettings({ quick_prompts: list.filter(Boolean).slice(0, MAX_QUICK_PROMPTS) });
+}
 
 const defaultStatus: StatusPayload = {
   status: "idle",
@@ -110,6 +128,18 @@ export function subscribe(l: () => void): () => void {
 }
 export function useStore(): AppState {
   return useSyncExternalStore(subscribe, getState, getState);
+}
+
+/** The full-screen chat's scroll container, so page-level buttons (L2/R2) can scroll it. */
+let chatScroller: (() => HTMLElement | null) | null = null;
+export function registerChatScroller(get: () => HTMLElement | null): () => void {
+  chatScroller = get;
+  return () => {
+    if (chatScroller === get) chatScroller = null;
+  };
+}
+export function getChatScroller(): HTMLElement | null {
+  return chatScroller?.() ?? null;
 }
 
 /** Components that show the chat register here so we only toast when nobody is looking. */
@@ -271,8 +301,16 @@ export function setDraft(draft: string): void {
 export async function sendText(text: string): Promise<void> {
   const msg = text.trim();
   if (!msg) return;
+  const previous = state.draft;
   set({ draft: "" });
-  await api.sendMessage(msg);
+  let ok = false;
+  try {
+    ok = await api.sendMessage(msg);
+  } catch (e) {
+    api.log("warning", "send failed: " + String(e));
+  }
+  // Not delivered (Claude missing, spawn failed, backend gone): give the text back instead of losing it.
+  if (!ok && !state.draft) set({ draft: previous || msg });
 }
 
 export async function sendDraft(): Promise<void> {
@@ -281,11 +319,17 @@ export async function sendDraft(): Promise<void> {
 
 export async function toggleDictation(): Promise<void> {
   const v = state.voice.state;
-  if (v === "idle") {
-    set({ voice: { state: "recording", level: 0, speech: false } });
-    await api.voiceStart();
-  } else if (v === "recording") {
-    await api.voiceStop();
+  try {
+    if (v === "idle") {
+      set({ voice: { state: "recording", level: 0, speech: false } });
+      await api.voiceStart();
+    } else if (v === "recording") {
+      await api.voiceStop();
+    }
+  } catch (e) {
+    // the backend didn't answer: don't leave the mic button stuck on "recording"
+    api.log("warning", "dictation toggle failed: " + String(e));
+    set({ voice: { state: "idle", level: 0, speech: false, error: "voice_failed" } });
   }
 }
 

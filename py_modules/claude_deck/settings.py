@@ -24,7 +24,12 @@ DEFAULTS: Dict[str, Any] = {
     "notifications": True,
     "text_scale": 1.0,
     "last_session_id": "",
+    # the quick-start prompts on a new conversation; [] = the built-in ones, in the UI language
+    "quick_prompts": [],
 }
+
+MAX_QUICK_PROMPTS = 4
+MAX_QUICK_PROMPT_LEN = 400
 
 CHOICES = {
     "mode": ("plan", "auto"),
@@ -77,7 +82,11 @@ class Settings:
             elif isinstance(default, list):
                 if not isinstance(value, list):
                     continue
-                value = [str(v) for v in value if str(v).startswith("/")]
+                if key == "quick_prompts":
+                    clean = (" ".join(str(v).split())[:MAX_QUICK_PROMPT_LEN] for v in value if v is not None)
+                    value = [v for v in clean if v][:MAX_QUICK_PROMPTS]
+                else:
+                    value = [str(v) for v in value if str(v).startswith("/")]
             out[key] = value
         out["voice_silence_ms"] = max(500, min(5000, int(out["voice_silence_ms"])))
         return out

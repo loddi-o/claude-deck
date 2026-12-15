@@ -175,7 +175,7 @@ Press **Settings** at the top of the panel (the ⚠ badge tells you how many ess
 | **Speech engine / model** | The engine ships with the plugin. Press **Download** for the voice model (once). |
 | **Microphone** | Detected automatically; connect a USB/Bluetooth microphone if your device has none. |
 
-Then try one of the suggested prompts on the welcome screen.
+Then try one of the suggested prompts on the welcome screen (you can change them, up to 4, in *Settings → Quick prompts*).
 
 ## Using it
 
@@ -183,13 +183,13 @@ Then try one of the suggested prompts on the welcome screen.
 
 | Action | Button |
 |---|---|
-| Move between messages, cards and buttons | D-pad |
+| Move between tabs, the message box and the buttons of a request | D-pad |
 | Select / expand a tool's output | **A** |
 | Back / close the full-screen page | **B** |
 | Dictate (on the message box) · *Allow for this session* (on a permission card) | **X** |
 | Switch **Plan ⇄ Auto** (on the message box) · *Deny with reason* (on a permission card) | **Y** |
 | Switch tab in the full-screen page | **L1 / R1** |
-| Scroll long text | D-pad (block by block), right stick / trackpad |
+| Scroll the conversation (full screen) | **Right stick**, like a mouse wheel · **L2 / R2** a page · **R3** jump to the end |
 
 **Keyboard:** `Enter` send · `Ctrl+M` Plan/Auto · `Ctrl+N` new conversation · `Ctrl+D` dictate · `Ctrl+Tab` next tab · `Esc` cancel dictation · `PgUp/PgDn/End` scroll the chat.
 

@@ -175,7 +175,7 @@ Premi **Impostazioni** in cima al pannello (il badge ⚠ dice quante cose essenz
 | **Motore / Modello vocale** | Il motore è incluso nel plugin. Premi **Scarica** per il modello vocale (una volta sola). |
 | **Microfono** | Rilevato in automatico; collega un microfono USB/Bluetooth se il dispositivo non ne ha. |
 
-Poi prova uno dei suggerimenti nella schermata di benvenuto.
+Poi prova uno dei suggerimenti nella schermata di benvenuto (puoi cambiarli, fino a 4, in *Impostazioni → Richieste rapide*).
 
 ## Come si usa
 
@@ -183,13 +183,13 @@ Poi prova uno dei suggerimenti nella schermata di benvenuto.
 
 | Azione | Pulsante |
 |---|---|
-| Muoversi tra messaggi, card e pulsanti | D-pad |
+| Muoversi tra schede, campo messaggio e pulsanti di una richiesta | D-pad |
 | Selezionare / espandere l'output di uno strumento | **A** |
 | Indietro / chiudere la pagina a schermo intero | **B** |
 | Dettare (sul campo messaggio) · *Consenti per la sessione* (su una richiesta di permesso) | **X** |
 | Alternare **Piano ⇄ Auto** (sul campo messaggio) · *Nega con motivo* (su una richiesta di permesso) | **Y** |
 | Cambiare scheda nella pagina a schermo intero | **L1 / R1** |
-| Scorrere testi lunghi | D-pad (blocco per blocco), stick destro / trackpad |
+| Scorrere la conversazione (schermo intero) | **Stick destro**, come la rotella del mouse · **L2 / R2** una pagina · **R3** torna in fondo |
 
 **Tastiera:** `Invio` invia · `Ctrl+M` Piano/Auto · `Ctrl+N` nuova conversazione · `Ctrl+D` detta · `Ctrl+Tab` scheda successiva · `Esc` annulla la dettatura · `PgSu/PgGiù/Fine` scorrono la chat.
 

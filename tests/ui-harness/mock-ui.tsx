@@ -1,5 +1,5 @@
 /* Minimal stand-ins for @decky/ui so the real plugin components can render in a normal browser. */
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, forwardRef, useState } from "react";
 
 const STEAM_PROPS = new Set([
   "focusClassName", "focusWithinClassName", "noFocusRing", "flow-children", "onActivate", "onCancel",
@@ -15,12 +15,20 @@ function clean(props: Record<string, any>) {
   return out;
 }
 
-export enum GamepadButton { BUMPER_LEFT = 5, BUMPER_RIGHT = 6 }
+export enum GamepadButton {
+  OK = 1, CANCEL = 2, SECONDARY = 3, OPTIONS = 4, BUMPER_LEFT = 5, BUMPER_RIGHT = 6,
+  TRIGGER_LEFT = 7, TRIGGER_RIGHT = 8, DIR_UP = 9, DIR_DOWN = 10, DIR_LEFT = 11, DIR_RIGHT = 12,
+  RSTICK_CLICK = 16,
+}
 
-export function Focusable({ children, className = "", focusClassName, onActivate, onClick, ...rest }: any) {
+export const Focusable = forwardRef<HTMLDivElement, any>(function Focusable(
+  { children, className = "", focusClassName, onActivate, onClick, ...rest }: any,
+  ref
+) {
   const [f, setF] = useState(false);
   return (
     <div
+      ref={ref}
       {...clean(rest)}
       tabIndex={0}
       className={`${className} ${f ? "gpfocus " + (focusClassName ?? "") : ""}`}
@@ -31,7 +39,7 @@ export function Focusable({ children, className = "", focusClassName, onActivate
       {children}
     </div>
   );
-}
+});
 
 export function DialogButton({ children, className = "", onClick, disabled, ...rest }: any) {
   const [f, setF] = useState(false);

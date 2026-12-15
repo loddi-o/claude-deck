@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 – 2026-12-15
+- **Stick destro come rotella del mouse.** A schermo intero la conversazione scorre in modo continuo con lo stick destro, con qualsiasi controller gestito da Steam Input (DualSense, Xbox, Steam Deck…). Il plugin attiva i messaggi analogici di Steam (`GAMEPAD_ANALOG_SCROLL`) solo mentre la pagina è aperta. Se lo stick è mappato anche come frecce, quelle pressioni non spostano il focus mentre scorri. **L2/R2** scorrono a pagine, **R3** torna in fondo.
+- **Un'animazione indica lo stick destro.** In basso a destra compare una levetta «R» che oscilla con la scritta «Levetta destra per scorrere». Diventa arancione («Altro sotto») quando ci sono messaggi più in basso.
+- **Il D-pad non si perde più nella chat.** La conversazione non è più un bersaglio del focus del gamepad (resta l'hover di mouse e touch): dalle schede Chat / Conversazioni / Memoria / Impostazioni il basso porta subito alla barra del messaggio.
+- **Pulsanti delle richieste sopra la barra del messaggio.** Per permessi, piani e domande il contenuto resta nella chat e i pulsanti (Consenti / Nega / opzioni) compaiono sopra il campo di testo.
+- **Richieste rapide modificabili.** *Impostazioni ▸ Richieste rapide* permette di cambiare, togliere o aggiungere i riquadri della nuova conversazione (massimo 4) e di ripristinare quelli predefiniti. Sono salvate nelle impostazioni del plugin (`quick_prompts`).
+- **Corretto: la barra del messaggio finiva sotto la legenda di Steam** (MENU / INDIETRO) a schermo intero.
+- **Corretto: il D-pad a volte non scendeva** dalle schede al resto della pagina. I gestori delle direzioni ora restituiscono `false` quando non consumano il tasto, altrimenti Steam lo inghiottiva.
+- **Corretto: i valori di `flow-children` non validi** (`horizontal`/`vertical`), che Steam ignorava, sono stati sostituiti con `row`/`column`. La riga attiva per la navigazione viene letta da `FocusNavController` (focus virtuale) e non più da `document.activeElement`.
+- **QAM:** campo di testo a tutta larghezza con anteprima del messaggio intero (prima era tagliato) e pulsante Invia più grande. L'ultima risposta di Claude si legge per intero.
+- Il testo non va perso se l'invio fallisce; la dettatura torna a riposo dopo un errore.
+- Il backend riporta la versione corretta (prima diceva ancora 0.1.0).
+- Test: valori di `flow-children`, gestori del D-pad, validazione di `quick_prompts`.
+
 ## 0.1.2 – 2026-11-05
 - **Corretto il download del modello vocale dentro Decky.** Il Python incorporato in Decky non trovava l'archivio dei certificati e il download falliva con `CERTIFICATE_VERIFY_FAILED`. Ora il plugin usa il bundle di certificati del sistema (SteamOS, Fedora/Bazzite, Debian) e, se non basta, ripiega su `curl`. `clean_env` scarta inoltre le variabili `SSL_CERT_*` che puntano a file inesistenti o alla cartella temporanea di PyInstaller.
 - Dopo un download fallito o annullato la pagina Impostazioni mostra l'errore e un pulsante **Riprova** (prima restava su «Scarico… 0%»).

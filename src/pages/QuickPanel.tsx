@@ -27,7 +27,11 @@ function lastOf<K extends ChatItem["kind"]>(items: ChatItem[], kind: K): Extract
   return undefined;
 }
 
-/** Condensed view of the conversation: last question, last answer, what Claude is doing now. */
+/**
+ * Condensed view of the conversation: last question, last answer, what Claude is doing now.
+ * The answer is shown whole, one focus target per block, so the D-pad reads it to the end
+ * (a single 7-line clamped card used to cut it off). A on any part opens the full screen.
+ */
 function Latest({ items }: { items: ChatItem[] }) {
   const user = lastOf(items, "user");
   const asst = [...items].reverse().find((i) => i.kind === "assistant" && i.text) as
@@ -38,40 +42,59 @@ function Latest({ items }: { items: ChatItem[] }) {
     | undefined;
   const thinking = items.some((i) => i.kind === "thinking" && i.active);
   const s = tool ? summarizeTool(tool.name, tool.input) : null;
+  const status = (thinking && !asst?.streaming) || s;
   return (
-    <Focusable
-      className="cd-card"
-      focusClassName="cd-focus"
-      noFocusRing
-      onActivate={openFullScreen}
-      onOKActionDescription={t("openFull")}
-    >
+    <div className="cd-card cd-latest">
       {user && (
-        <div className="cd-mutedtxt cd-clamp2" style={{ marginBottom: 6 }}>
+        <Focusable
+          className="cd-mutedtxt cd-clamp2 cd-latest-q"
+          focusClassName="cd-focus"
+          noFocusRing
+          onActivate={openFullScreen}
+          onOKActionDescription={t("openFull")}
+        >
           › {user.text}
-        </div>
+        </Focusable>
       )}
       {asst && (
-        <div className="cd-clamp">
-          <Markdown text={asst.text} focusable={false} bare streaming={asst.streaming} />
-        </div>
+        <Markdown
+          text={asst.text}
+          bare
+          streaming={asst.streaming}
+          onActivate={openFullScreen}
+          activateLabel={t("openFull")}
+        />
       )}
-      {thinking && !asst?.streaming && (
-        <div className="cd-thinking" style={{ paddingLeft: 0 }}>
-          <span className="cd-spin">◐</span> {t("thinking")}
-        </div>
+      {status && (
+        <Focusable
+          focusClassName="cd-focus"
+          noFocusRing
+          onActivate={openFullScreen}
+          onOKActionDescription={t("openFull")}
+        >
+          {thinking && !asst?.streaming && (
+            <div className="cd-thinking" style={{ paddingLeft: 0 }}>
+              <span className="cd-spin">◐</span> {t("thinking")}
+            </div>
+          )}
+          {s && (
+            <div className="cd-tool" style={{ marginTop: 8 }}>
+              <span className="cd-ico">
+                <ToolGlyph icon={s.icon} />
+              </span>
+              <span className="cd-label">{s.label}</span>
+              <span className="cd-detail">{s.detail}</span>
+              <span className="cd-spin">◐</span>
+            </div>
+          )}
+        </Focusable>
       )}
-      {s && (
-        <div className="cd-tool" style={{ marginTop: 8 }}>
-          <span className="cd-ico">
-            <ToolGlyph icon={s.icon} />
-          </span>
-          <span className="cd-label">{s.label}</span>
-          <span className="cd-detail">{s.detail}</span>
-          <span className="cd-spin">◐</span>
-        </div>
+      {!user && !asst && !status && (
+        <Focusable focusClassName="cd-focus" noFocusRing onActivate={openFullScreen} onOKActionDescription={t("openFull")}>
+          <span className="cd-mutedtxt">…</span>
+        </Focusable>
       )}
-    </Focusable>
+    </div>
   );
 }
 

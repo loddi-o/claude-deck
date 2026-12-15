@@ -1,6 +1,7 @@
 import { Focusable } from "@decky/ui";
 import { memo, ReactElement, ReactNode, useMemo } from "react";
 import { MdBlock, parseInline, parseMarkdown } from "../markdown";
+import { NAV } from "../nav";
 
 function Inline({ text }: { text: string }) {
   return (
@@ -96,18 +97,30 @@ export const Markdown = memo(function Markdown({
   streaming = false,
   bare = false,
   maxBlocks,
+  onActivate,
+  activateLabel,
 }: {
   text: string;
   focusable?: boolean;
   streaming?: boolean;
   bare?: boolean;
   maxBlocks?: number;
+  /** what A does on a block (e.g. open the full-screen chat from the QAM) */
+  onActivate?: () => void;
+  activateLabel?: string;
 }) {
   const blocks = useMemo(() => parseMarkdown(text), [text]);
   const shown = maxBlocks ? blocks.slice(0, maxBlocks) : blocks;
   const wrap = (child: ReactNode, i: number) =>
     focusable ? (
-      <Focusable key={i} className="cd-block" focusClassName="cd-focus" noFocusRing>
+      <Focusable
+        key={i}
+        className={`cd-block ${NAV}`}
+        focusClassName="cd-focus"
+        noFocusRing
+        onActivate={onActivate}
+        onOKActionDescription={onActivate ? activateLabel : undefined}
+      >
         {child}
       </Focusable>
     ) : (

@@ -40,7 +40,7 @@ export function SessionsPage() {
 
   return (
     <div className="cd-page">
-      <Focusable className="cd-row" flow-children="horizontal" style={{ marginTop: 6 }}>
+      <Focusable className="cd-row" flow-children="row" style={{ marginTop: 6 }}>
         <Btn kind="primary" preferredFocus onClick={fresh}>
           <FaPlus /> {t("newChat")}
         </Btn>
@@ -54,7 +54,7 @@ export function SessionsPage() {
         const current = s.id === status.session_id;
         const age = formatAge(s.age_s);
         return (
-          <Focusable key={s.id} className="cd-item" flow-children="horizontal">
+          <Focusable key={s.id} className="cd-item" flow-children="row">
             <div className="cd-grow">
               <div className="cd-title">{s.title}</div>
               <div className="cd-sub">

@@ -1,11 +1,14 @@
 import { DropdownItem, Focusable, Navigation, SliderField, ToggleField } from "@decky/ui";
 import { ReactNode, useEffect } from "react";
-import { FaCheckCircle, FaDownload, FaExclamationCircle, FaKey, FaTimes } from "react-icons/fa";
+import { FaCheckCircle, FaDownload, FaExclamationCircle, FaKey, FaPlus, FaTimes, FaUndo } from "react-icons/fa";
 import { api } from "../api";
 import { Btn, SectionTitle, confirmDialog, promptText } from "../components/ui";
 import { LANG_NAMES, systemLanguage, t } from "../i18n";
 import {
+  MAX_QUICK_PROMPTS,
+  quickPrompts,
   runSetupCheck,
+  setQuickPrompt,
   setSudoSet,
   startInstall,
   startLogin,
@@ -26,7 +29,7 @@ function Row({
   children?: ReactNode;
 }) {
   return (
-    <Focusable className="cd-item" flow-children="horizontal">
+    <Focusable className="cd-item" flow-children="row">
       <span className={ok === null ? "cd-mutedtxt" : ok ? "cd-ok" : "cd-bad"}>
         {ok === null ? "…" : ok ? <FaCheckCircle /> : <FaExclamationCircle />}
       </span>
@@ -110,7 +113,7 @@ function Setup() {
       {login.state === "running" && (
         <div className="cd-card" style={{ marginBottom: 8 }}>
           <div className="cd-mutedtxt" style={{ marginBottom: 8 }}>{t("loginWaiting")}</div>
-          <Focusable className="cd-row" flow-children="horizontal">
+          <Focusable className="cd-row" flow-children="row">
             {login.url && (
               <Btn kind="primary" onClick={() => Navigation.NavigateToExternalWeb(login.url)}>
                 {t("loginOpenBrowser")}
@@ -175,6 +178,46 @@ function Setup() {
   );
 }
 
+/** The quick-start boxes of a new conversation: edit, remove, add (up to 4), restore the defaults. */
+function QuickPrompts() {
+  const { settings } = useStore();
+  const prompts = quickPrompts(settings);
+  const custom = settings.quick_prompts.length > 0;
+  const edit = async (i: number) => {
+    const v = await promptText(t("quickPrompt"), { initial: prompts[i] ?? "" });
+    if (v !== null && v.trim()) await setQuickPrompt(i, v);
+  };
+  return (
+    <>
+      <div className="cd-mutedtxt" style={{ marginBottom: 8 }}>{t("quickHint")}</div>
+      {prompts.map((p, i) => (
+        <Focusable key={i} className="cd-item cd-quick" flow-children="row">
+          <span className="cd-quick-n">{i + 1}</span>
+          <div className="cd-grow cd-quick-text">{p}</div>
+          <Btn onClick={() => void edit(i)}>{t("edit")}…</Btn>
+          <Btn kind="danger" onClick={() => void setQuickPrompt(i, "")}>
+            <FaTimes />
+          </Btn>
+        </Focusable>
+      ))}
+      {(prompts.length < MAX_QUICK_PROMPTS || custom) && (
+        <Focusable className="cd-row" flow-children="row" style={{ marginBottom: 8 }}>
+          {prompts.length < MAX_QUICK_PROMPTS && (
+            <Btn onClick={() => void edit(prompts.length)}>
+              <FaPlus /> {t("quickAdd")}
+            </Btn>
+          )}
+          {custom && (
+            <Btn kind="ghost" onClick={() => void updateSettings({ quick_prompts: [] })}>
+              <FaUndo /> {t("quickReset")}
+            </Btn>
+          )}
+        </Focusable>
+      )}
+    </>
+  );
+}
+
 const MODELS = [
   { data: "", label: "" },
   { data: "sonnet", label: "Sonnet" },
@@ -222,7 +265,7 @@ export function SettingsPage() {
         selectedOption={settings.effort}
         onChange={(o) => void updateSettings({ effort: o.data })}
       />
-      <Focusable className="cd-item" flow-children="horizontal">
+      <Focusable className="cd-item" flow-children="row">
         <div className="cd-grow">
           <div className="cd-title">{t("workdir")}</div>
           <div className="cd-sub">{settings.cwd || "~"}</div>
@@ -236,6 +279,9 @@ export function SettingsPage() {
           {t("edit")}…
         </Btn>
       </Focusable>
+
+      <SectionTitle>{t("quickTitle")}</SectionTitle>
+      <QuickPrompts />
 
       <SectionTitle>{t("voice")}</SectionTitle>
       <DropdownItem

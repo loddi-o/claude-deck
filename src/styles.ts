@@ -52,9 +52,54 @@ export const CSS = `
 }
 .cd-tab.cd-on { background: var(--cd-accent-soft) !important; color: var(--cd-accent) !important; font-weight: 700; }
 .cd-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.cd-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 22px 16px; }
+.cd-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 22px 16px; scroll-padding: 20px 0; overscroll-behavior: contain; }
+.cd-scrollwrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+/* Right-stick hint: a little stick that nods up and down, bottom-right of the conversation. */
+.cd-scrollhints {
+  position: absolute; right: 18px; bottom: 12px; pointer-events: none; z-index: 2;
+  animation: cd-hint-in .35s ease-out both;
+}
+.cd-stickhint {
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 6px; border-radius: 999px;
+  background: rgba(20,20,24,.86); border: 1px solid var(--cd-line); color: var(--cd-dim);
+  font-size: .82em; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  backdrop-filter: blur(6px);
+}
+.cd-scrollhints.below .cd-stickhint { background: var(--cd-accent); color: #1a0f0a; border-color: transparent; }
+.cd-stickhint svg { flex: 0 0 auto; overflow: visible; }
+.cd-stick-ring { fill: rgba(255,255,255,.06); stroke: currentColor; stroke-width: 1.6; opacity: .55; }
+.cd-stick-cap { fill: currentColor; animation: cd-stick-nod 1.8s ease-in-out infinite; }
+.cd-stick-r { font-size: 7.5px; font-weight: 800; fill: #15151a; font-family: sans-serif; animation: cd-stick-nod 1.8s ease-in-out infinite; }
+.cd-scrollhints.below .cd-stick-r { fill: var(--cd-accent); }
+.cd-stick-arrow { fill: currentColor; opacity: .25; }
+.cd-stick-arrow.up { animation: cd-arrow-up 1.8s ease-in-out infinite; }
+.cd-stick-arrow.down { animation: cd-arrow-down 1.8s ease-in-out infinite; }
+.cd-scrollhints.below .cd-stick-cap, .cd-scrollhints.below .cd-stick-r { animation-name: cd-stick-down; }
+.cd-scrollhints.below .cd-stick-arrow.up { animation: none; opacity: .2; }
+@keyframes cd-stick-nod { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-4px); } 75% { transform: translateY(4px); } }
+@keyframes cd-stick-down { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes cd-arrow-up { 0%,100% { opacity: .25; } 25% { opacity: 1; } }
+@keyframes cd-arrow-down { 0%,100% { opacity: .25; } 75% { opacity: 1; } }
+@keyframes cd-hint-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* The conversation is not a gamepad target any more: mouse / touch hover only. */
+.cd-scroll .cd-tool, .cd-scroll .cd-notice, .cd-scroll .cd-card { transition: background .12s, border-color .12s; }
+.cd-scroll .cd-tool:hover, .cd-scroll .cd-notice:hover { background: var(--cd-card-2); }
+.cd-scroll .cd-card:hover { border-color: rgba(255,255,255,.22); }
+.cd-scroll .cd-card.attn:hover { border-color: var(--cd-accent); }
+/* Buttons of a pending request, above the message box. */
+.cd-pending-wrap { margin-bottom: 8px; max-height: 45vh; overflow-y: auto; }
+.cd-pending { padding: 8px 12px; animation: cd-hint-in .25s ease-out both; }
+.cd-pending .cd-card-title { margin-bottom: 6px; }
+.cd-perm-sum { margin-left: 8px; font-weight: 400; color: var(--cd-dim); font-family: var(--cd-mono); font-size: .86em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cd-answerbelow { margin-top: 8px; font-size: .85em; font-weight: 700; color: var(--cd-accent); }
+.cd-quick { align-items: center; }
+.cd-quick-n { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: var(--cd-accent-soft); color: var(--cd-accent); font-weight: 800; font-size: .85em; }
+.cd-quick-text { min-width: 0; overflow-wrap: anywhere; }
 .cd-page { max-width: 980px; margin: 0 auto; }
-.cd-footer { flex: 0 0 auto; padding: 8px 22px 12px; border-top: 1px solid var(--cd-line); background: rgba(0,0,0,.28); }
+/* Steam's button legend (MENU / BACK) is drawn over the bottom ~42px of a full-screen page. */
+.cd-screen { --cd-legend: 44px; }
+.cd-footer { flex: 0 0 auto; padding: 8px 22px calc(10px + var(--cd-legend)); border-top: 1px solid var(--cd-line); background: rgba(0,0,0,.28); }
+.cd-body > .cd-scroll { padding-bottom: calc(16px + var(--cd-legend)); scroll-padding-bottom: calc(20px + var(--cd-legend)); }
 
 /* ---- status ---- */
 .cd-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cd-ok); flex: 0 0 auto; }
@@ -98,7 +143,12 @@ export const CSS = `
 .cd-code {
   margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.42); border: 1px solid var(--cd-line);
   font-family: var(--cd-mono); font-size: .88em; line-height: 1.4; white-space: pre-wrap; word-break: break-all;
-  max-height: 320px; overflow: auto;
+  /* no inner scrollbar: a gamepad cannot scroll it. The chat scrolls through long blocks instead. */
+  overflow: visible;
+}
+.cd-compact .cd-code {
+  max-height: 220px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent);
 }
 .cd-quote { border-left: 3px solid var(--cd-line); padding-left: 10px; color: var(--cd-dim); }
 .cd-cursor { display: inline-block; width: .55em; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--cd-accent); animation: cd-pulse 1s infinite; }
@@ -181,12 +231,20 @@ export const CSS = `
 /* ---- QAM compact ---- */
 .cd-q { padding: 0 2px; }
 .cd-q .cd-status { padding: 2px 0 8px; }
-.cd-clamp { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
 .cd-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cd-compact .cd-row { flex-direction: column; }
 .cd-compact .cd-card { padding: 8px 10px; }
 .cd-compact .cd-asst { border-left: none; padding-left: 0; }
 .cd-q .cd-mode { margin: 4px 0 8px; }
 .cd-q .cd-composer { gap: 8px; }
+.cd-composer-q { flex-direction: column; align-items: stretch !important; }
+.cd-composer-actions { display: flex; gap: 8px; align-items: center; }
+.cd-composer-actions .cd-send { flex: 1 1 auto; }
+.cd-draft {
+  padding: 6px 10px; border-radius: 8px; background: var(--cd-card); border: 1px solid var(--cd-line);
+  white-space: pre-wrap; word-break: break-word; font-size: .95em; line-height: 1.35;
+}
+.cd-latest > * + * { margin-top: 6px; }
+.cd-latest .cd-block { padding: 2px 4px; }
 .cd-q .cd-round { width: 40px !important; min-width: 40px !important; height: 40px; }
 `;

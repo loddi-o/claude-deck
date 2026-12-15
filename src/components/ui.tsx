@@ -140,7 +140,7 @@ export function ModeSwitch() {
   const mode = status.mode;
   const autoLabel = status.auto_unavailable ? `${t("modeAuto")}*` : t("modeAuto");
   return (
-    <Focusable className="cd-mode" flow-children="horizontal">
+    <Focusable className="cd-mode cd-hrow cd-hi" flow-children="row">
       <DialogButton className={`cd-seg plan ${mode === "plan" ? "cd-on" : ""}`} onClick={() => setMode("plan")}>
         <FaClipboardList /> {t("modePlan")}
       </DialogButton>

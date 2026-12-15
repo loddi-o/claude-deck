@@ -56,7 +56,7 @@ export function MemoryPage() {
       <div className="cd-mutedtxt" style={{ marginBottom: 10 }}>
         {t("memoryDesc")}
       </div>
-      <Focusable className="cd-row" flow-children="horizontal">
+      <Focusable className="cd-row" flow-children="row">
         <Btn kind="primary" preferredFocus onClick={add}>
           <FaPlus /> {t("memoryAdd")}
         </Btn>
@@ -68,7 +68,7 @@ export function MemoryPage() {
       {raw === null && <div className="cd-mutedtxt">{t("loading")}</div>}
       {raw !== null && notes.length === 0 && <div className="cd-mutedtxt">{t("memoryEmpty")}</div>}
       {notes.map((n) => (
-        <Focusable key={n.line} className="cd-item" flow-children="horizontal">
+        <Focusable key={n.line} className="cd-item" flow-children="row">
           <div className="cd-grow" style={{ whiteSpace: "normal", wordBreak: "break-word" }}>
             {n.text.replace(/^\s*-\s*/, "")}
           </div>
