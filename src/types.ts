@@ -5,6 +5,9 @@ export interface Rate {
   status?: string;
   five_hour?: number | null;
   seven_day?: number | null;
+  five_hour_resets_at?: number | string | null;
+  seven_day_resets_at?: number | string | null;
+  updated_at?: number;
 }
 
 export interface LastResult {

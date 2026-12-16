@@ -9,7 +9,7 @@
  * the Steam Deck and anything else Steam Input supports.
  */
 const ANALOG_SCROLL = 47;
-/** Page pixels per unit of accumulated stick scroll. Positive y = stick pushed up. */
+/** Page pixels per unit of accumulated stick scroll. Steam reports y growing as the stick is pushed DOWN here, so it maps straight to page scroll. */
 const SPEED = 1.0;
 
 type Unsub = () => void;
@@ -81,7 +81,7 @@ export function onRightStickScroll(onScroll: (dy: number) => void): Unsub {
       lastMove = Date.now();
       const prev = last.get(ctrl) ?? 0;
       last.set(ctrl, y);
-      pending += -(y - prev) * SPEED;
+      pending += (y - prev) * SPEED;
     }
     if (pending && !frame) frame = requestAnimationFrame(flush);
   };

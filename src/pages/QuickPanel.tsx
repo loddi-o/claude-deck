@@ -1,3 +1,4 @@
+import { RateBars } from "../components/RateBars";
 import { ButtonItem, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect } from "react";
 import { FaCog, FaExpand, FaPlus, FaStop } from "react-icons/fa";
@@ -141,6 +142,9 @@ export function QuickPanel() {
             <span>{statusLabel(s.status.status)}</span>
             {s.status.model && <span>· {s.status.model.replace(/^claude-/, "")}</span>}
           </div>
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <RateBars compact />
         </PanelSectionRow>
         <PanelSectionRow>
           <SettingsEntry issues={setupIssues(s.setup)} />

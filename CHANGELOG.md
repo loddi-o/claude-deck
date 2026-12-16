@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 – 2026-12-16
+- **Claude Deck al posto di «Aiuto» nel Quick Access.** La scheda Aiuto di Steam (in fondo alla colonna di icone del menu a destra) diventa la scheda di Claude Deck, con la sua icona: il pannello si apre con un tocco, senza passare dalla scheda Decky. La sostituzione avviene a runtime sulla scheda già esistente (stessa posizione e stessa chiave), quindi focus e navigazione restano quelli di Steam; se Steam cambia struttura la scheda Aiuto resta semplicemente com'è.
+- **Barre dei limiti di utilizzo sempre visibili.** Due barre mostrano quanto hai usato del limite di **5 ore** (arancione) e di quello **settimanale** (ambra), con il tempo che manca al ripristino. Diventano rosse oltre l'85%. Nel pannello del Quick Access stanno sotto lo stato; a schermo intero sono due righe sottili nella barra in alto. I valori arrivano dagli eventi `rate_limit_event` di Claude Code e vengono salvati (`rate.json` nella cartella dati del plugin), così le barre sono piene già all'avvio.
+- **Corretto: lo stick destro scorreva al contrario.** Ora stick su = sale, stick giù = scende.
+
 ## 0.2.0 – 2026-12-15
 - **Stick destro come rotella del mouse.** A schermo intero la conversazione scorre in modo continuo con lo stick destro, con qualsiasi controller gestito da Steam Input (DualSense, Xbox, Steam Deck…). Il plugin attiva i messaggi analogici di Steam (`GAMEPAD_ANALOG_SCROLL`) solo mentre la pagina è aperta. Se lo stick è mappato anche come frecce, quelle pressioni non spostano il focus mentre scorri. **L2/R2** scorrono a pagine, **R3** torna in fondo.
 - **Un'animazione indica lo stick destro.** In basso a destra compare una levetta «R» che oscilla con la scritta «Levetta destra per scorrere». Diventa arancione («Altro sotto») quando ci sono messaggi più in basso.

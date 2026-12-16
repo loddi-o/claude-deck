@@ -247,4 +247,28 @@ export const CSS = `
 .cd-latest > * + * { margin-top: 6px; }
 .cd-latest .cd-block { padding: 2px 4px; }
 .cd-q .cd-round { width: 40px !important; min-width: 40px !important; height: 40px; }
+
+/* usage-limit bars: how much of the 5h and weekly windows is USED */
+.cd-rbars { display: flex; min-width: 0; }
+.cd-rbars-compact { flex-direction: column; gap: 8px; width: 100%; margin: 2px 0 12px; }
+.cd-rbar { min-width: 0; }
+.cd-rbar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: .82em; margin-bottom: 4px; }
+.cd-rbar-lbl { color: var(--cd-dim); white-space: nowrap; }
+.cd-rbar-val { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-rbar-when { color: var(--cd-dim); font-size: .78em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-rbars-compact .cd-rbar-when { margin-top: 3px; }
+.cd-rbar-track { position: relative; height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+.cd-rbar-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+/* full screen: two slim one-line bars side by side */
+.cd-rbars-slim { flex-direction: column; gap: 4px; width: 300px; margin-right: 12px; font-size: .8em; }
+.cd-rbar-slim { display: grid; grid-template-columns: 22px 1fr 36px 52px; align-items: center; gap: 8px; }
+.cd-rbar-slim .cd-rbar-track { height: 5px; }
+.cd-rbar-slim .cd-rbar-val { text-align: right; }
+.cd-rbar-slim .cd-rbar-when { font-size: .92em; }
+.cd-rbar-five .cd-rbar-val { color: #f0a080; }
+.cd-rbar-five .cd-rbar-fill { background: linear-gradient(90deg, #b8553a, #d97757 55%, #f4a582); box-shadow: 0 0 8px rgba(217,119,87,.45); }
+.cd-rbar-seven .cd-rbar-val { color: #f2c46d; }
+.cd-rbar-seven .cd-rbar-fill { background: linear-gradient(90deg, #a8742a, #e0a243 55%, #f6d08a); box-shadow: 0 0 8px rgba(224,162,67,.4); }
+.cd-rbar-low .cd-rbar-val { color: var(--cd-err); }
+.cd-rbar-low .cd-rbar-fill { background: linear-gradient(90deg, #a83a3a, #ef6b6b); box-shadow: 0 0 8px rgba(239,107,107,.5); }
 `;

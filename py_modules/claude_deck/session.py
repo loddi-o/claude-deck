@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import signal
+import time
 import uuid
 from collections import deque
 from dataclasses import dataclass
@@ -74,7 +75,7 @@ class ClaudeSession:
         self.model = ""
         self.busy = False
         self.auto_unavailable = False
-        self.rate: Dict[str, Any] = {}
+        self.rate: Dict[str, Any] = self._load_rate()
         self.last_result: Dict[str, Any] = {}
         self.pending: Dict[str, Dict[str, Any]] = {}
 
@@ -89,6 +90,28 @@ class ClaudeSession:
         self._dbuf: Dict[Any, List[str]] = {}
         self._flush_task: Optional[asyncio.Task] = None
         self._lock = asyncio.Lock()
+
+    # ------------------------------------------------------------------ rate limits (persisted so the bars show at once)
+    def _rate_file(self) -> str:
+        return os.path.join(self.paths.runtime_dir, "rate.json")
+
+    def _load_rate(self) -> Dict[str, Any]:
+        try:
+            with open(self._rate_file(), encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _save_rate(self) -> None:
+        try:
+            os.makedirs(self.paths.runtime_dir, exist_ok=True)
+            tmp = self._rate_file() + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(self.rate, f)
+            os.replace(tmp, self._rate_file())
+        except OSError:
+            pass
 
     # ------------------------------------------------------------------ helpers
     def env(self) -> Dict[str, str]:
@@ -461,11 +484,17 @@ class ClaudeSession:
         elif t == "rate_limit_event":
             info = msg.get("rate_limit_info") or {}
             windows = info.get("unifiedWindows") or {}
-            self.rate = {
-                "status": info.get("status", ""),
-                "five_hour": (windows.get("five_hour") or {}).get("utilization"),
-                "seven_day": (windows.get("seven_day") or {}).get("utilization"),
-            }
+            rate: Dict[str, Any] = {"status": info.get("status", ""), "updated_at": time.time()}
+            for name in ("five_hour", "seven_day"):
+                w = windows.get(name) or {}
+                if w.get("utilization") is not None:
+                    rate[name] = w.get("utilization")
+                    rate[name + "_resets_at"] = w.get("resetsAt") or w.get("resets_at")
+                elif self.rate.get(name) is not None:  # keep the last known value for a window not in this event
+                    rate[name] = self.rate.get(name)
+                    rate[name + "_resets_at"] = self.rate.get(name + "_resets_at")
+            self.rate = rate
+            self._save_rate()
             await self.publish_status()
 
     @staticmethod

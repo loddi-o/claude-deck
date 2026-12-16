@@ -4,6 +4,7 @@ import { FaCog } from "react-icons/fa";
 import { Spark } from "./components/ui";
 import { FullScreen } from "./pages/FullScreen";
 import { QuickPanel } from "./pages/QuickPanel";
+import { patchQamTab } from "./qamTab";
 import { ROUTE, disposeStore, initStore, openSettings } from "./store";
 
 export default definePlugin(() => {
@@ -19,6 +20,8 @@ export default definePlugin(() => {
     ),
     { exact: true }
   );
+
+  const unpatchQamTab = patchQamTab();
 
   return {
     name: "Claude Deck",
@@ -40,6 +43,7 @@ export default definePlugin(() => {
     ),
     icon: <Spark size={22} />,
     onDismount() {
+      unpatchQamTab();
       routerHook.removeRoute(ROUTE);
       disposeStore();
     },

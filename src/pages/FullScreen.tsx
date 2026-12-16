@@ -1,3 +1,4 @@
+import { RateBars } from "../components/RateBars";
 import { DialogButton, Focusable, GamepadButton, Navigation } from "@decky/ui";
 import { ReactElement, useEffect } from "react";
 import { FaBrain, FaCog, FaCommentDots, FaHistory, FaTimes } from "react-icons/fa";
@@ -40,10 +41,6 @@ const TAB_META: Record<Tab, { key: Key; icon: ReactElement }> = {
 
 function Header() {
   const { status } = useStore();
-  const rate = status.rate;
-  const pct = (v?: number | null) => (typeof v === "number" ? Math.round(v * 100) : null);
-  const five = pct(rate.five_hour);
-  const seven = pct(rate.seven_day);
   return (
     <Focusable className="cd-header cd-hrow" flow-children="row" onGamepadDirection={edgeGuard() as any}>
       <div className="cd-brand">
@@ -53,9 +50,9 @@ function Header() {
         <StatusDot status={status.status} running={status.running} />
         <span>{statusLabel(status.status)}</span>
         {status.model && <span>· {status.model.replace(/^claude-/, "")}</span>}
-        {five !== null && seven !== null && <span>· {t("rateLimit", { a: five, b: seven })}</span>}
       </div>
       <div className="cd-spacer" />
+      <RateBars />
       <ModeSwitch />
       <Btn kind="ghost" className="cd-round cd-hi" onClick={() => Navigation.NavigateBack()}>
         <FaTimes />
